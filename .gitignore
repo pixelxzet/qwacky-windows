@@ -1,0 +1,13 @@
+bin/
+obj/
+publish-win/
+publish-pasang/
+rilis/
+*.pdb
+*.exe
+Pemasang/payload.gz
+data.json
+catatan-sesi.log
+*.user
+.vs/
+README-BANGUN.md

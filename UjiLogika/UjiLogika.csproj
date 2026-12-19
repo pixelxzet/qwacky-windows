@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Uji logika murni tanpa jaringan dan tanpa akun siapa pun -->
+    <Compile Include="..\ApiClient.cs" Link="ApiClient.cs" />
+    <Compile Include="..\Catatan.cs" Link="Catatan.cs" />
+    <Compile Include="..\Models.cs" Link="Models.cs" />
+    <Compile Include="..\Dpapi.cs" Link="Dpapi.cs" />
+    <Compile Include="..\Store.cs" Link="Store.cs" />
+    <Compile Include="..\Teks.cs" Link="Teks.cs" />
+    <Compile Include="..\Cadangan.cs" Link="Cadangan.cs" />
+    <Compile Include="..\Statistik.cs" Link="Statistik.cs" />
+    <Compile Include="..\Pembaruan.cs" Link="Pembaruan.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Qwacky-x64</AssemblyName>
+    <RootNamespace>QwackyPemasang</RootNamespace>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\Assets\qwacky.ico</ApplicationIcon>
+    <!-- payload.gz dibuat bangun-rilis.sh dari Qwacky.exe hasil
+         publish, lalu ikut dibungkus ke dalam pemasang. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="payload.gz" />
+  </ItemGroup>
+</Project>

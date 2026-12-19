@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\qwacky.ico</ApplicationIcon>
+    <AssemblyName>Qwacky</AssemblyName>
+    <RootNamespace>Qwacky</RootNamespace>
+    <Version>1.0.0</Version>
+    <!-- Ikon & gambar ikut dibungkus ke dalam .exe -->
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Pustaka asli Windows ikut masuk ke dalam satu .exe -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.2" />
+    <PackageReference Include="FluentAvaloniaUI" Version="3.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\qwacky.png" />
+    <None Remove="UjiLogika\**" />
+    <Compile Remove="UjiLogika\**" />
+    <None Remove="Pemasang\**" />
+    <Compile Remove="Pemasang\**" />
+  </ItemGroup>
+</Project>

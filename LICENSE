@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2025 Lanshuns
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------
+CATATAN ASAL-USUL / ORIGIN NOTE
+--------------------------------
+Proyek ini adalah karya turunan: versi Windows dari Qwacky, klien sumber
+terbuka untuk DuckDuckGo Email Protection. Proyek aslinya:
+
+  Qwacky — https://github.com/Lanshuns/Qwacky
+  Copyright (c) 2025 Lanshuns — dilisensikan dengan Lisensi MIT di atas.
+
+Versi Windows ini ditulis untuk Windows dan menghormati lisensi tersebut:
+pemberitahuan hak cipta asli dan teks lisensi MIT di atas ikut disertakan,
+sebagaimana disyaratkan lisensinya.
+
+This project is a derivative work: a Windows version of Qwacky, the
+open-source client for DuckDuckGo Email Protection. The original project:
+
+  Qwacky — https://github.com/Lanshuns/Qwacky
+  Copyright (c) 2025 Lanshuns — licensed under the MIT License above.
+
+This Windows version was written for Windows and honors that license: the
+original copyright notice and the MIT License text above are included, as
+required by the license.

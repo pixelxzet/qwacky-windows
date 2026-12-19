@@ -1,0 +1,42 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fa="using:FluentAvalonia.Styling"
+             xmlns:fac="using:FluentAvalonia.UI.Controls"
+             x:Class="Qwacky.App"
+             RequestedThemeVariant="Default">
+    <Application.Styles>
+        <Fluent2Theme />
+        <!-- Gaya Windows 11, tema mengikuti Windows, aksen oranye Qwacky,
+             huruf bawaan Windows (Segoe UI) di Windows -->
+        <fa:FluentAvaloniaTheme PreferSystemTheme="True"
+                               CustomAccentColor="#FF9F19"
+                               UseSystemFontOnWindows="True" />
+        <!-- Skala tulisan gaya Windows 11: tidak terlalu besar,
+             layar tidak terasa penuh (masukan pengguna v0.3) -->
+        <Style Selector="Button">
+            <Setter Property="FontSize" Value="13.5" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="13.5" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontSize" Value="13.5" />
+        </Style>
+        <Style Selector="fac|FANavigationViewItem">
+            <Setter Property="FontSize" Value="13.5" />
+        </Style>
+        <!-- Pojok membulat lembut seperti gambar contoh -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="ToggleButton">
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+    </Application.Styles>
+</Application>
