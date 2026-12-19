@@ -518,5 +518,47 @@ try
 }
 finally { try { File.Delete(pathSesi); } catch { } }
 
+// Pintasan .lnk pemasang: ditulis langsung tanpa COM (COM bawaan
+// dimatikan pemangkasan dan dulu membunuh pemasang di PC pengguna).
+// Periksa struktur binernya menurut format MS-SHLLINK.
+{
+    var lnk = QwackyPemasang.Pintasan.Buat(
+        @"C:\Users\contoh\AppData\Local\Programs\Qwacky\Qwacky.exe",
+        @"C:\Users\contoh\AppData\Local\Programs\Qwacky",
+        "Qwacky — kelola alias @duck.com kamu",
+        @"C:\Users\contoh\AppData\Local\Programs\Qwacky\Qwacky.exe");
+    uint U32(int o) => BitConverter.ToUInt32(lnk, o);
+    Cek("lnk: ukuran kepala 76", U32(0), 0x4Cu);
+    Cek("lnk: CLSID awal", lnk[4], (byte)0x01);
+    // Bendera: LinkInfo|Name|WorkingDir|IconLocation|Unicode
+    Cek("lnk: bendera", U32(20), 0xD6u);
+    int info = 76;
+    uint ukuranInfo = U32(info);
+    Cek("lnk: kepala info 36 (ada offset Unicode)", U32(info + 4), 36u);
+    Cek("lnk: bendera info volume+jalur", U32(info + 8), 1u);
+    int offsetUnicode = (int)U32(info + 28);
+    string jalurUnicode = System.Text.Encoding.Unicode.GetString(
+        lnk, info + offsetUnicode,
+        (@"C:\Users\contoh\AppData\Local\Programs\Qwacky\Qwacky.exe".Length) * 2);
+    Cek("lnk: jalur tujuan Unicode utuh", jalurUnicode,
+        @"C:\Users\contoh\AppData\Local\Programs\Qwacky\Qwacky.exe");
+    // StringData sesudah LinkInfo: keterangan, folder kerja, ikon
+    int pos = info + (int)ukuranInfo;
+    string BacaTeks()
+    {
+        int n = BitConverter.ToUInt16(lnk, pos); pos += 2;
+        string s = System.Text.Encoding.Unicode.GetString(lnk, pos, n * 2);
+        pos += n * 2;
+        return s;
+    }
+    Cek("lnk: keterangan", BacaTeks(), "Qwacky — kelola alias @duck.com kamu");
+    Cek("lnk: folder kerja", BacaTeks(),
+        @"C:\Users\contoh\AppData\Local\Programs\Qwacky");
+    Cek("lnk: lokasi ikon", BacaTeks(),
+        @"C:\Users\contoh\AppData\Local\Programs\Qwacky\Qwacky.exe");
+    Cek("lnk: penutup nol di akhir", U32(pos), 0u);
+    Cek("lnk: tidak ada bita sisa", pos + 4, lnk.Length);
+}
+
 Console.WriteLine(gagal == 0 ? "SEMUA UJI LULUS" : $"{gagal} UJI GAGAL");
 return gagal;

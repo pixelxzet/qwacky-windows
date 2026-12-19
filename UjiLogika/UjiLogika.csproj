@@ -15,5 +15,6 @@
     <Compile Include="..\Cadangan.cs" Link="Cadangan.cs" />
     <Compile Include="..\Statistik.cs" Link="Statistik.cs" />
     <Compile Include="..\Pembaruan.cs" Link="Pembaruan.cs" />
+    <Compile Include="..\Pemasang\Pintasan.cs" Link="Pintasan.cs" />
   </ItemGroup>
 </Project>

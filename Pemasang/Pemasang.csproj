@@ -7,10 +7,25 @@
     <RootNamespace>QwackyPemasang</RootNamespace>
     <Version>1.0.0</Version>
     <ApplicationIcon>..\Assets\qwacky.ico</ApplicationIcon>
+    <!-- Pustaka asli Windows ikut masuk ke dalam satu .exe -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Pemangkasan (trimming) secara bawaan menonaktifkan COM
+         .NET. Pemasang sendiri tidak memakai COM (pintasan .lnk
+         ditulis langsung, lihat Pintasan.cs), tetapi kerangka
+         tampilan bisa memakainya di dalam; dukungan COM
+         diaktifkan supaya jalur seperti itu tidak mati di PC
+         pengguna. -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <!-- payload.gz dibuat bangun-rilis.sh dari Qwacky.exe hasil
          publish, lalu ikut dibungkus ke dalam pemasang. -->
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.2" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="payload.gz" />
+    <AvaloniaResource Include="..\Assets\qwacky.png" Link="Assets\qwacky.png" />
   </ItemGroup>
 </Project>

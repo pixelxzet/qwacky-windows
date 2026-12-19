@@ -12,6 +12,13 @@
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <!-- Pustaka asli Windows ikut masuk ke dalam satu .exe -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Pemangkasan (trimming) secara bawaan menonaktifkan COM
+         .NET. Kode Qwacky sendiri tidak memakai COM, tetapi
+         dialog berkas Windows dari kerangka tampilan bisa
+         memakainya di dalam; dukungan COM diaktifkan supaya
+         jalur seperti itu tidak mati di PC pengguna (penyakit
+         yang sama pernah membunuh pemasang 1.0). -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
 
   <ItemGroup>
