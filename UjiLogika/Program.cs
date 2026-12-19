@@ -518,8 +518,34 @@ try
 }
 finally { try { File.Delete(pathSesi); } catch { } }
 
-// Pintasan .lnk pemasang: ditulis langsung tanpa COM (COM bawaan
-// dimatikan pemangkasan dan dulu membunuh pemasang di PC pengguna).
+// Jalur pintasan menu Start kedua lingkup: harus di folder
+// Programs di dalam Start Menu (folder yang dipindai menu Start),
+// nama berkas Qwacky.lnk. Desktop langsung di folder desktop.
+{
+    string pisah = Path.DirectorySeparatorChar.ToString();
+    Cek("jalur menu Start saya",
+        QwackyPemasang.Pintasan.JalurMenuStart(
+            @"C:\Users\contoh\AppData\Roaming\Microsoft\Windows\Start Menu"),
+        @"C:\Users\contoh\AppData\Roaming\Microsoft\Windows\Start Menu"
+            + pisah + "Programs" + pisah + "Qwacky.lnk");
+    Cek("jalur menu Start semua pengguna",
+        QwackyPemasang.Pintasan.JalurMenuStart(
+            @"C:\ProgramData\Microsoft\Windows\Start Menu"),
+        @"C:\ProgramData\Microsoft\Windows\Start Menu"
+            + pisah + "Programs" + pisah + "Qwacky.lnk");
+    Cek("jalur desktop saya",
+        QwackyPemasang.Pintasan.JalurDesktop(
+            @"C:\Users\contoh\Desktop"),
+        @"C:\Users\contoh\Desktop" + pisah + "Qwacky.lnk");
+    Cek("jalur desktop semua pengguna",
+        QwackyPemasang.Pintasan.JalurDesktop(
+            @"C:\Users\Public\Desktop"),
+        @"C:\Users\Public\Desktop" + pisah + "Qwacky.lnk");
+}
+
+// Pintasan .lnk cadangan pemasang: ditulis langsung tanpa COM
+// (jaring pengaman bila IShellLinkW gagal; cara utama sekarang
+// IShellLinkW supaya muncul di menu Start).
 // Periksa struktur binernya menurut format MS-SHLLINK.
 {
     var lnk = QwackyPemasang.Pintasan.Buat(

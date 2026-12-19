@@ -1,26 +1,208 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace QwackyPemasang;
 
 /// <summary>
-/// Menulis berkas pintasan Windows (.lnk) langsung dalam format
-/// binernya (MS-SHLLINK), TANPA COM.
+/// Membuat berkas pintasan Windows (.lnk).
 ///
-/// Dulu pintasan dibuat lewat COM (IShellLinkW). Pemasang dibangun
-/// dengan pemangkasan (trimming), dan pemangkasan menonaktifkan
-/// COM bawaan .NET, sehingga di PC pengguna pemasang mati dengan
-/// pesan "Built-in COM has been disabled via a feature switch".
-/// Menulis .lnk sendiri menghilangkan ketergantungan itu sama
-/// sekali: tidak ada COM di pemasang maupun pen-copot.
+/// Cara utama: lewat IShellLinkW, cara resmi yang dipakai
+/// pemasangan program pada umumnya. Hasilnya pintasan lengkap
+/// (termasuk IDList tujuan) yang dikenali menu Start Windows.
+/// Pintasan tulisan tangan tanpa IDList terbukti muncul di
+/// desktop tetapi TIDAK muncul di menu Start pada uji di
+/// Windows 10, jadi cara resmi ini yang dipakai.
 ///
-/// Isi pintasan: jalur program tujuan (ANSI + Unicode), folder
-/// kerja, keterangan, dan lokasi ikon. Tanpa IDList; Windows
-/// menyelesaikan tujuan dari bagian LinkInfo.
+/// Dulu cara ini mati di PC pengguna dengan pesan "Built-in COM
+/// has been disabled via a feature switch" karena pemangkasan
+/// (trimming) menonaktifkan COM bawaan .NET. Karena itu
+/// IShellLinkW sekarang dipanggil langsung lewat tabel
+/// fungsinya (lihat BuatLewatShellLink), tanpa COM bawaan sama
+/// sekali, sehingga aman dipangkas. Sebagai jaring pengaman,
+/// bila panggilan itu tetap gagal karena sebab apa pun,
+/// pintasan ditulis langsung dalam format binernya
+/// (MS-SHLLINK) seperti sebelumnya — pemasangan tidak pernah
+/// mati hanya karena pintasan.
 /// </summary>
 internal static class Pintasan
 {
+    /// <summary>
+    /// Jalur pintasan menu Start dari folder Start Menu dasar:
+    /// pengguna  : %AppData%\Microsoft\Windows\Start Menu\Programs
+    /// bersama   : %ProgramData%\Microsoft\Windows\Start Menu\Programs
+    /// Folder Programs itulah yang dipindai menu Start; pintasan
+    /// langsung di Start Menu tanpa Programs tidak ditampilkan
+    /// di daftar aplikasi.
+    /// </summary>
+    public static string JalurMenuStart(string folderStartMenu)
+        => Path.Combine(folderStartMenu, "Programs", "Qwacky.lnk");
+
+    /// <summary>Jalur pintasan desktop dari folder desktop dasar.</summary>
+    public static string JalurDesktop(string folderDesktop)
+        => Path.Combine(folderDesktop, "Qwacky.lnk");
+
+    /// <summary>
+    /// Buat berkas pintasan di jalurLnk menunjuk jalurProgram.
+    /// Folder tujuan dibuat bila belum ada. Sesudahnya Windows
+    /// diberi tahu (SHChangeNotify) supaya menu Start dan desktop
+    /// menyegarkan tampilannya saat itu juga.
+    /// </summary>
+    public static void BuatBerkas(string jalurLnk, string jalurProgram,
+        string folderKerja, string keterangan, string jalurIkon)
+    {
+        var folder = Path.GetDirectoryName(jalurLnk);
+        if (folder is not null) Directory.CreateDirectory(folder);
+
+        var berhasil = false;
+        if (OperatingSystem.IsWindows())
+        {
+            try
+            {
+                BuatLewatShellLink(jalurLnk, jalurProgram, folderKerja,
+                    keterangan, jalurIkon);
+                berhasil = File.Exists(jalurLnk)
+                           && new FileInfo(jalurLnk).Length > 0;
+            }
+            catch
+            {
+                // COM gagal: jatuh ke tulisan tangan di bawah.
+                berhasil = false;
+            }
+        }
+        if (!berhasil)
+            File.WriteAllBytes(jalurLnk,
+                Buat(jalurProgram, folderKerja, keterangan, jalurIkon));
+
+        BeriTahuWindows(jalurLnk);
+    }
+
+    // IShellLinkW dipanggil langsung lewat tabel fungsinya
+    // (vtable), bukan lewat COM bawaan .NET: COM bawaan tidak
+    // cocok dengan pemangkasan dan dulu membuat pemasang mati di
+    // PC pengguna. Panggilan langsung ini aman dipangkas dan
+    // tetap menghasilkan pintasan resmi lengkap dari Windows.
+    //
+    // Urutan vtable IShellLinkW sesudah IUnknown (0-2):
+    //   3 GetPath, 4 GetIDList, 5 SetIDList, 6 GetDescription,
+    //   7 SetDescription, 8 GetWorkingDirectory,
+    //   9 SetWorkingDirectory, 10 GetArguments, 11 SetArguments,
+    //   12 GetHotkey, 13 SetHotkey, 14 GetShowCmd, 15 SetShowCmd,
+    //   16 GetIconLocation, 17 SetIconLocation, 18 SetRelativePath,
+    //   19 Resolve, 20 SetPath.
+    // IPersistFile sesudah IUnknown: 3 GetClassID, 4 IsDirty,
+    //   5 Load, 6 Save, 7 SaveCompleted, 8 GetCurFile.
+    private static void BuatLewatShellLink(string jalurLnk,
+        string jalurProgram, string folderKerja, string keterangan,
+        string jalurIkon)
+    {
+        var clsid = new Guid("00021401-0000-0000-C000-000000000046");
+        var iidTautan = new Guid("000214F9-0000-0000-C000-000000000046");
+        var iidBerkas = new Guid("0000010B-0000-0000-C000-000000000046");
+        // CLSCTX_INPROC_SERVER = 1
+        var hr = CoCreateInstance(ref clsid, IntPtr.Zero, 1,
+            ref iidTautan, out var tautan);
+        if (hr < 0 || tautan == IntPtr.Zero)
+            throw new InvalidOperationException("ShellLink " + hr);
+        try
+        {
+            Periksa(Panggil<TulisTeksFn>(tautan, 20)(tautan, jalurProgram));
+            Periksa(Panggil<TulisTeksFn>(tautan, 9)(tautan, folderKerja));
+            Periksa(Panggil<TulisTeksFn>(tautan, 7)(tautan, keterangan));
+            Periksa(Panggil<IkonFn>(tautan, 17)(tautan, jalurIkon, 0));
+            Periksa(Panggil<TampilFn>(tautan, 15)(tautan, 1)); // normal
+
+            hr = Panggil<TanyaFn>(tautan, 0)(tautan, ref iidBerkas,
+                out var berkas);
+            if (hr < 0 || berkas == IntPtr.Zero)
+                throw new InvalidOperationException("IPersistFile " + hr);
+            try
+            {
+                Periksa(Panggil<SimpanFn>(berkas, 6)(
+                    berkas, jalurLnk, true));
+            }
+            finally
+            {
+                Panggil<LepasFn>(berkas, 2)(berkas);
+            }
+        }
+        finally
+        {
+            Panggil<LepasFn>(tautan, 2)(tautan);
+        }
+    }
+
+    private static void Periksa(int hr)
+    {
+        if (hr < 0)
+            throw new InvalidOperationException("ShellLink hr=" + hr);
+    }
+
+    private static T Panggil<T>(IntPtr objek, int indeks)
+        where T : Delegate
+    {
+        var tabel = Marshal.ReadIntPtr(objek);
+        var fungsi = Marshal.ReadIntPtr(tabel, indeks * IntPtr.Size);
+        return Marshal.GetDelegateForFunctionPointer<T>(fungsi);
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall,
+        CharSet = CharSet.Unicode)]
+    private delegate int TulisTeksFn(IntPtr diri, string teks);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall,
+        CharSet = CharSet.Unicode)]
+    private delegate int IkonFn(IntPtr diri, string jalurIkon, int indeks);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate int TampilFn(IntPtr diri, int tampil);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate int TanyaFn(IntPtr diri, ref Guid iid, out IntPtr hasil);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall,
+        CharSet = CharSet.Unicode)]
+    private delegate int SimpanFn(IntPtr diri, string namaBerkas,
+        [MarshalAs(UnmanagedType.Bool)] bool ingat);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate uint LepasFn(IntPtr diri);
+
+    [DllImport("ole32.dll")]
+    private static extern int CoCreateInstance(ref Guid clsid,
+        IntPtr luar, uint konteks, ref Guid iid, out IntPtr hasil);
+
+    private static void BeriTahuWindows(string jalurLnk)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            // SHCNE_CREATE | SHCNF_PATHW: berkas baru di jalur ini.
+            SHChangeNotify(0x00000002, 0x0005, jalurLnk, null);
+        }
+        catch { /* pemberitahuan hanya penyegar tampilan */ }
+    }
+
+    /// <summary>
+    /// Beri tahu Windows pintasan ini sudah dihapus, supaya menu
+    /// Start dan desktop menyegarkan tampilannya saat pencopotan.
+    /// </summary>
+    public static void BeriTahuHapus(string jalurLnk)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            // SHCNE_DELETE | SHCNF_PATHW: berkas di jalur ini hilang.
+            SHChangeNotify(0x00000004, 0x0005, jalurLnk, null);
+        }
+        catch { /* pemberitahuan hanya penyegar tampilan */ }
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern void SHChangeNotify(int peristiwa, uint bendera,
+        string? jalur1, string? jalur2);
+
     // LinkFlags: HasLinkInfo | HasName | HasWorkingDir |
     //            HasIconLocation | IsUnicode
     private const uint Bendera = 0x00000002 | 0x00000004 | 0x00000010

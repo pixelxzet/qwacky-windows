@@ -44,9 +44,11 @@ namespace QwackyPemasang;
 /// masing-masing dan tidak disentuh kecuali pengguna memilih
 /// menghapus datanya sendiri dengan jelas.
 ///
-/// Pintasan .lnk ditulis langsung tanpa COM (lihat Pintasan.cs):
-/// pemangkasan menonaktifkan COM bawaan .NET, dan dulu itu
-/// membuat pemasang mati di PC pengguna.
+/// Pintasan .lnk dibuat lewat IShellLinkW, cara resmi pemasangan
+/// program, supaya muncul di menu Start; dukungan COM bawaan
+/// diaktifkan di Pemasang.csproj karena pemangkasan dulu
+/// mematikannya dan membuat pemasang mati di PC pengguna.
+/// Tulisan tangan format .lnk hanya jaring pengaman (Pintasan.cs).
 ///
 /// Bahasa mengikuti bahasa Windows (Indonesia/English), bisa
 /// dipaksa dengan /id atau /en. Pilihan lingkup bisa dipaksa
@@ -130,17 +132,20 @@ internal static class Program
     internal static string BerkasCopot(Lingkup l)
         => Path.Combine(FolderProgram(l), "Uninstall.exe");
 
-    private static string PintasanStart(Lingkup l) => Path.Combine(
-        Environment.GetFolderPath(l == Lingkup.Semua
-            ? Environment.SpecialFolder.CommonStartMenu
-            : Environment.SpecialFolder.StartMenu),
-        "Programs", "Qwacky.lnk");
+    // Menu Start memindai folder Programs di dalam Start Menu:
+    //   saya  : %AppData%\Microsoft\Windows\Start Menu\Programs
+    //   semua : %ProgramData%\Microsoft\Windows\Start Menu\Programs
+    private static string PintasanStart(Lingkup l)
+        => Pintasan.JalurMenuStart(Environment.GetFolderPath(
+            l == Lingkup.Semua
+                ? Environment.SpecialFolder.CommonStartMenu
+                : Environment.SpecialFolder.StartMenu));
 
-    private static string PintasanDesktop(Lingkup l) => Path.Combine(
-        Environment.GetFolderPath(l == Lingkup.Semua
-            ? Environment.SpecialFolder.CommonDesktopDirectory
-            : Environment.SpecialFolder.DesktopDirectory),
-        "Qwacky.lnk");
+    private static string PintasanDesktop(Lingkup l)
+        => Pintasan.JalurDesktop(Environment.GetFolderPath(
+            l == Lingkup.Semua
+                ? Environment.SpecialFolder.CommonDesktopDirectory
+                : Environment.SpecialFolder.DesktopDirectory));
 
     private static RegistryKey AkarPanel(Lingkup l)
         => l == Lingkup.Semua ? Registry.LocalMachine : Registry.CurrentUser;
@@ -442,20 +447,23 @@ internal static class Program
     {
         try { if (File.Exists(jalur)) File.Delete(jalur); }
         catch { /* berkas sedang dipakai; biarkan */ }
+        // Pintasan yang hilang diberi tahukan ke Windows supaya
+        // menu Start/desktop menyegar (pencopotan dari tempat
+        // yang sama persis dengan pemasangannya).
+        if (jalur.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+            Pintasan.BeriTahuHapus(jalur);
     }
 
     private static void BuatPintasan(string jalurLnk, Lingkup l)
     {
-        var folder = Path.GetDirectoryName(jalurLnk);
-        if (folder is not null) Directory.CreateDirectory(folder);
-        // Berkas .lnk ditulis langsung (lihat Pintasan.cs), tanpa
-        // COM: pemangkasan menonaktifkan COM bawaan .NET dan dulu
-        // membuat pemasang mati di PC pengguna.
-        File.WriteAllBytes(jalurLnk, Pintasan.Buat(
+        // Pintasan dibuat lewat IShellLinkW, cara resmi pemasangan
+        // program, supaya dikenali menu Start; tulisan tangan
+        // hanya jaring pengaman bila COM gagal (lihat Pintasan.cs).
+        Pintasan.BuatBerkas(jalurLnk,
             BerkasProgram(l), FolderProgram(l),
             T("Qwacky — kelola alias @duck.com kamu",
               "Qwacky — manage your @duck.com aliases"),
-            BerkasProgram(l)));
+            BerkasProgram(l));
     }
 }
 

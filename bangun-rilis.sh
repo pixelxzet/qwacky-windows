@@ -23,6 +23,11 @@ cp publish-win/Qwacky.exe rilis/Qwacky-Portabel-x64.exe
 echo "== Pemasang =="
 # Aplikasi dibungkus terkompresi ke dalam pemasang.
 gzip -9 -c publish-win/Qwacky.exe > Pemasang/payload.gz
+# Pemasang dipangkas seperti aplikasi: pintasan menu Start
+# dibuat lewat IShellLinkW yang dipanggil langsung (tanpa COM
+# bawaan .NET, yang tidak cocok dengan pemangkasan dan dulu
+# membuat pemasang mati di PC pengguna; pintasan tulisan tangan
+# tanpa IShellLinkW terbukti tidak muncul di menu Start).
 "$DOTNET" publish Pemasang/Pemasang.csproj -c Release -r win-x64 \
   --self-contained -p:PublishSingleFile=true -p:PublishTrimmed=true \
   -o publish-pasang
